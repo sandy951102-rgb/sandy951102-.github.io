@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>La Maison Dorée｜精緻甜點店</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Noto+Serif+TC:wght@300;400;500&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+  <style>
+    :root {
+      --cream:      #fdf8f0;
+      --ivory:      #f5ede0;
+      --blush:      #e8c9b0;
+      --rose:       #c8956c;
+      --burgundy:   #7a3b2e;
+      --espresso:   #3b1f14;
+      --gold:       #b8975a;
+      --gold-light: #d4b483;
+      --text-dark:  #2e1a0e;
+      --text-mid:   #5c3d2e;
+      --text-light: #8b6547;
+      --white:      #fffdf9;
+      --shadow:     rgba(59,31,20,0.12);
+      --nav-h:      72px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'EB Garamond', 'Noto Serif TC', Georgia, serif;
+      background: var(--cream);
+      color: var(--text-dark);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    img { display: block; max-width: 100%; }
+    a   { color: inherit; text-decoration: none; }
+    button { cursor: pointer; border: none; background: none; font-family: inherit; }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--ivory); }
+    ::-webkit-scrollbar-thumb { background: var(--blush); border-radius: 3px; }
+
+    .ornament {
+      display: flex; align-items: center; gap: 16px;
+      color: var(--gold); font-size: .8rem; letter-spacing: .25em; text-transform: uppercase;
+    }
+    .ornament::before, .ornament::after {
+      content: ''; flex: 1; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold-light), transparent);
+    }
+    .section-title { text-align: center; margin-bottom: 56px; }
+    .section-title .eyebrow {
+      font-family: 'Cormorant Garamond', serif; font-size: .72rem;
+      letter-spacing: .35em; text-transform: uppercase; color: var(--gold); margin-bottom: 12px;
+    }
+    .section-title h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2rem, 4vw, 3rem); font-weight: 300; color: var(--espresso); line-height: 1.2;
+    }
+    .section-title h2 em { font-style: italic; color: var(--rose); }
+    .section-title p {
+      margin-top: 14px; font-size: 1rem; color: var(--text-light);
+      max-width: 480px; margin-inline: auto; line-height: 1.8;
+    }
+
+    /* NAVBAR */
+    #navbar {
+      position: fixed; top: 0; left: 0; right: 0; height: var(--nav-h); z-index: 1000;
+      display: flex; align-items: center; padding: 0 5%;
+      background: rgba(253,248,240,.93); backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(184,151,90,.18);
+      transition: box-shadow .3s;
+    }
+    #navbar.scrolled { box-shadow: 0 4px 32px var(--shadow); }
+    .nav-brand {
+      font-family: 'Cormorant Garamond', serif; font-size: 1.45rem;
+      font-weight: 600; letter-spacing: .08em; color: var(--espresso); flex: 0 0 auto;
+    }
+    .nav-brand span { color: var(--gold); }
+    .nav-links { display: flex; gap: 36px; list-style: none; margin: 0 auto; }
+    .nav-links li a {
+      font-family: 'Cormorant Garamond', serif; font-size: 1rem; letter-spacing: .12em;
+      color: var(--text-mid); position: relative; padding-bottom: 3px; transition: color .25s;
+    }
+    .nav-links li a::after {
+      content: ''; position: absolute; bottom: 0; left: 0;
+      width: 0; height: 1px; background: var(--gold); transition: width .3s ease;
+    }
+    .nav-links li a:hover, .nav-links li a.active { color: var(--espresso); }
+    .nav-links li a:hover::after, .nav-links li a.active::after { width: 100%; }
+    .hamburger {
+      display: none; flex-direction: column; gap: 5px; padding: 6px; margin-left: auto;
+    }
+    .hamburger span {
+      display: block; width: 24px; height: 1.5px; background: var(--espresso);
+      transition: transform .3s, opacity .3s;
+    }
+    .hamburger.open span:nth-child(1) { transform: rotate(45deg) translate(5px,5px); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: rotate(-45deg) translate(5px,-5px); }
+
+    /* TRANSITIONS */
+    .page-enter-active, .page-leave-active { transition: opacity .45s ease, transform .45s ease; }
+    .page-enter-from  { opacity: 0; transform: translateY(18px); }
+    .page-leave-to    { opacity: 0; transform: translateY(-12px); }
+
+    #app-view { padding-top: var(--nav-h); }
+
+    /* HOME */
+    .hero {
+      position: relative; height: calc(100vh - var(--nav-h)); min-height: 520px;
+      overflow: hidden; display: flex; align-items: center; justify-content: center;
+    }
+    .hero-img {
+      position: absolute; inset: 0;
+      background: url('https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=1600&q=80') center/cover no-repeat;
+      transform: scale(1.06); animation: heroZoom 12s ease-out forwards;
+    }
+    @keyframes heroZoom { to { transform: scale(1); } }
+    .hero-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg,rgba(59,31,20,.55) 0%,rgba(59,31,20,.25) 50%,rgba(184,151,90,.15) 100%);
+    }
+    .hero-content {
+      position: relative; text-align: center; color: var(--white); padding: 0 24px;
+      animation: heroFade .9s .2s both;
+    }
+    @keyframes heroFade { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+    .hero-eyebrow {
+      font-family: 'Cormorant Garamond', serif; font-size: .75rem;
+      letter-spacing: .4em; text-transform: uppercase; color: var(--gold-light); margin-bottom: 20px;
+    }
+    .hero h1 {
+      font-family: 'Cormorant Garamond', serif; font-size: clamp(3rem,7vw,5.5rem);
+      font-weight: 300; line-height: 1.1; margin-bottom: 24px; text-shadow: 0 2px 24px rgba(0,0,0,.3);
+    }
+    .hero h1 em { font-style: italic; color: var(--gold-light); }
+    .hero p { font-size: clamp(1rem,2vw,1.2rem); color: rgba(255,253,249,.85); max-width: 520px; margin: 0 auto 40px; line-height: 1.8; }
+    .btn-primary {
+      display: inline-block; padding: 14px 44px; background: transparent;
+      border: 1px solid var(--gold-light); color: var(--white);
+      font-family: 'Cormorant Garamond', serif; font-size: 1rem;
+      letter-spacing: .2em; text-transform: uppercase; position: relative; overflow: hidden; transition: color .35s;
+    }
+    .btn-primary::before {
+      content: ''; position: absolute; inset: 0; background: var(--gold);
+      transform: translateX(-101%); transition: transform .35s ease; z-index: 0;
+    }
+    .btn-primary:hover::before { transform: translateX(0); }
+    .btn-primary span { position: relative; z-index: 1; }
+    .scroll-cue {
+      position: absolute; bottom: 32px; left: 50%; transform: translateX(-50%);
+      color: rgba(255,253,249,.6); font-size: .65rem; letter-spacing: .25em; text-transform: uppercase;
+      animation: bounce 2.2s infinite;
+    }
+    .scroll-cue::after {
+      content: ''; display: block; width: 1px; height: 36px;
+      background: rgba(255,253,249,.4); margin: 8px auto 0;
+    }
+    @keyframes bounce {
+      0%,100%{transform:translateX(-50%) translateY(0)} 50%{transform:translateX(-50%) translateY(6px)}
+    }
+    .features-strip {
+      background: var(--espresso); padding: 28px 5%;
+      display: flex; justify-content: center; gap: clamp(24px,5vw,80px); flex-wrap: wrap;
+    }
+    .feature-item { display: flex; align-items: center; gap: 12px; color: var(--gold-light); }
+    .feature-item .icon { font-size: 1.3rem; }
+    .feature-item p { font-family: 'Cormorant Garamond', serif; font-size: .85rem; letter-spacing: .15em; text-transform: uppercase; }
+    .about-strip { display: grid; grid-template-columns: 1fr 1fr; gap: 0; min-height: 480px; }
+    .about-img { background: url('https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=900&q=80') center/cover no-repeat; }
+    .about-text {
+      background: var(--ivory); padding: clamp(48px,8vw,96px) clamp(32px,6vw,72px);
+      display: flex; flex-direction: column; justify-content: center;
+    }
+    .about-text .eyebrow { font-family: 'Cormorant Garamond', serif; font-size: .72rem; letter-spacing: .35em; text-transform: uppercase; color: var(--gold); margin-bottom: 16px; }
+    .about-text h2 { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.8rem,3.5vw,2.6rem); font-weight: 300; color: var(--espresso); margin-bottom: 20px; line-height: 1.25; }
+    .about-text p { color: var(--text-mid); line-height: 1.9; font-size: 1rem; margin-bottom: 16px; }
+    .gold-line { width: 48px; height: 1px; background: var(--gold); margin: 24px 0; }
+
+    /* DESSERT */
+    .dessert-page { padding: clamp(64px,8vh,100px) 5%; background: var(--cream); }
+    .dessert-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(280px,1fr)); gap: 32px; }
+    .dessert-card {
+      background: var(--white); border: 1px solid rgba(184,151,90,.15);
+      overflow: hidden; transition: transform .4s ease, box-shadow .4s ease; position: relative;
+    }
+    .dessert-card:hover { transform: translateY(-8px); box-shadow: 0 24px 64px var(--shadow); }
+    .dessert-card-img { width: 100%; height: 220px; object-fit: cover; transition: transform .6s ease; }
+    .dessert-card:hover .dessert-card-img { transform: scale(1.05); }
+    .dessert-card-img-wrap { overflow: hidden; }
+    .dessert-badge {
+      position: absolute; top: 16px; right: 16px; background: var(--espresso);
+      color: var(--gold-light); font-family: 'Cormorant Garamond', serif;
+      font-size: .7rem; letter-spacing: .2em; text-transform: uppercase; padding: 4px 12px;
+    }
+    .dessert-body { padding: 28px 28px 32px; }
+    .dessert-body h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; font-weight: 400; color: var(--espresso); margin-bottom: 6px; }
+    .dessert-body .subtitle { font-size: .85rem; color: var(--text-light); letter-spacing: .08em; margin-bottom: 14px; font-style: italic; }
+    .dessert-body p { font-size: .95rem; color: var(--text-mid); line-height: 1.75; margin-bottom: 20px; }
+    .dessert-footer { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid rgba(184,151,90,.2); padding-top: 18px; }
+    .price { font-family: 'Cormorant Garamond', serif; font-size: 1.4rem; color: var(--burgundy); }
+    .price small { font-size: .75rem; color: var(--text-light); letter-spacing: .08em; }
+    .btn-order {
+      font-family: 'Cormorant Garamond', serif; font-size: .78rem; letter-spacing: .2em;
+      text-transform: uppercase; color: var(--gold); border: 1px solid var(--gold);
+      padding: 8px 18px; transition: background .3s, color .3s;
+    }
+    .btn-order:hover { background: var(--gold); color: var(--white); }
+    .seasonal-banner {
+      background: linear-gradient(135deg,var(--espresso) 0%,var(--burgundy) 100%);
+      padding: 56px 5%; text-align: center; margin-top: 56px; position: relative; overflow: hidden;
+    }
+    .seasonal-banner::before { content:'❧'; position:absolute; font-size:12rem; color:rgba(255,255,255,.03); top:-20px; left:-20px; }
+    .seasonal-banner h3 { font-family:'Cormorant Garamond',serif; font-size:clamp(1.6rem,3vw,2.4rem); font-weight:300; font-style:italic; color:var(--gold-light); margin-bottom:12px; }
+    .seasonal-banner p { color:rgba(255,253,249,.7); margin-bottom:28px; }
+
+    /* FACILITIES */
+    .facilities-page { padding: clamp(64px,8vh,100px) 5%; background: var(--cream); }
+    .facilities-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(300px,1fr)); gap: 28px; margin-bottom: 64px; }
+    .facility-card { position: relative; overflow: hidden; height: 380px; cursor: default; }
+    .facility-card img { width:100%; height:100%; object-fit:cover; transition:transform .6s ease; }
+    .facility-card:hover img { transform: scale(1.08); }
+    .facility-overlay {
+      position:absolute; inset:0;
+      background:linear-gradient(to top,rgba(59,31,20,.85) 0%,rgba(59,31,20,.1) 55%,transparent 100%);
+      display:flex; flex-direction:column; justify-content:flex-end; padding:32px 28px;
+      color:var(--white); transition:background .4s;
+    }
+    .facility-card:hover .facility-overlay { background:linear-gradient(to top,rgba(59,31,20,.92) 0%,rgba(59,31,20,.3) 55%,transparent 100%); }
+    .facility-icon { font-size:2rem; margin-bottom:10px; }
+    .facility-overlay h3 { font-family:'Cormorant Garamond',serif; font-size:1.5rem; font-weight:400; margin-bottom:8px; }
+    .facility-overlay p { font-size:.9rem; color:rgba(255,253,249,.8); line-height:1.7; max-height:0; overflow:hidden; transition:max-height .4s ease,opacity .4s; opacity:0; }
+    .facility-card:hover .facility-overlay p { max-height:120px; opacity:1; }
+    .facility-tag { display:inline-block; margin-top:10px; font-family:'Cormorant Garamond',serif; font-size:.65rem; letter-spacing:.25em; text-transform:uppercase; color:var(--gold-light); border:1px solid rgba(212,180,131,.4); padding:3px 10px; }
+    .hours-section { display:grid; grid-template-columns:1fr 1fr; gap:40px; align-items:start; }
+    .hours-card { background:var(--ivory); border:1px solid rgba(184,151,90,.2); padding:40px; }
+    .hours-card h3 { font-family:'Cormorant Garamond',serif; font-size:1.4rem; color:var(--espresso); margin-bottom:24px; }
+    .hours-row { display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid rgba(184,151,90,.15); font-size:.95rem; color:var(--text-mid); }
+    .hours-row:last-child { border-bottom:none; }
+    .hours-row strong { color:var(--espresso); }
+    .map-placeholder { background:url('https://images.unsplash.com/photo-1519681393784-d120267933ba?w=800&q=60') center/cover; min-height:240px; display:flex; align-items:center; justify-content:center; position:relative; }
+    .map-placeholder::after { content:''; position:absolute; inset:0; background:rgba(59,31,20,.35); }
+    .map-placeholder span { position:relative; z-index:1; color:var(--white); font-family:'Cormorant Garamond',serif; font-size:1rem; letter-spacing:.2em; text-transform:uppercase; }
+
+    /* CONTACT */
+    .contact-page { padding: clamp(64px,8vh,100px) 5%; background: var(--cream); }
+    .contact-layout { display:grid; grid-template-columns:1fr 1.4fr; gap:56px; align-items:start; }
+    .contact-info h3 { font-family:'Cormorant Garamond',serif; font-size:1.1rem; color:var(--espresso); margin-bottom:24px; letter-spacing:.08em; }
+    .contact-item { display:flex; gap:16px; margin-bottom:24px; align-items:flex-start; }
+    .contact-item .ci-icon { width:40px; height:40px; background:var(--ivory); border:1px solid rgba(184,151,90,.25); display:grid; place-items:center; font-size:1rem; flex-shrink:0; }
+    .contact-item .ci-text strong { display:block; font-family:'Cormorant Garamond',serif; font-size:.72rem; letter-spacing:.25em; text-transform:uppercase; color:var(--gold); margin-bottom:4px; }
+    .contact-item .ci-text p { color:var(--text-mid); font-size:.95rem; line-height:1.7; }
+    .contact-img { width:100%; height:220px; object-fit:cover; margin-top:8px; border:1px solid rgba(184,151,90,.2); }
+    .contact-form { background:var(--white); border:1px solid rgba(184,151,90,.18); padding:clamp(32px,5vw,56px); }
+    .contact-form h3 { font-family:'Cormorant Garamond',serif; font-size:1.6rem; font-weight:400; color:var(--espresso); margin-bottom:6px; }
+    .contact-form .sub { font-size:.9rem; color:var(--text-light); margin-bottom:32px; font-style:italic; }
+    .form-row { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+    .form-group { margin-bottom:20px; }
+    .form-group label { display:block; font-family:'Cormorant Garamond',serif; font-size:.7rem; letter-spacing:.25em; text-transform:uppercase; color:var(--text-light); margin-bottom:8px; }
+    .form-group input, .form-group select, .form-group textarea { width:100%; background:var(--cream); border:1px solid rgba(184,151,90,.25); padding:12px 16px; font-family:'EB Garamond',serif; font-size:1rem; color:var(--text-dark); outline:none; transition:border-color .25s,box-shadow .25s; appearance:none; }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color:var(--gold); box-shadow:0 0 0 3px rgba(184,151,90,.1); }
+    .form-group textarea { resize:vertical; min-height:120px; }
+    .form-submit { display:inline-block; padding:15px 48px; background:var(--espresso); color:var(--gold-light); font-family:'Cormorant Garamond',serif; font-size:.85rem; letter-spacing:.25em; text-transform:uppercase; border:1px solid var(--espresso); transition:background .3s,color .3s; width:100%; text-align:center; }
+    .form-submit:hover { background:transparent; color:var(--espresso); }
+    .success-msg { background:rgba(184,151,90,.12); border:1px solid var(--gold); color:var(--espresso); padding:16px 20px; font-style:italic; font-size:.95rem; margin-top:20px; text-align:center; display:none; }
+    .success-msg.show { display:block; animation:fadeIn .4s ease; }
+    @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+
+    /* RESERVATION */
+    .reservation-page { padding:clamp(64px,8vh,100px) 5%; background:var(--ivory); }
+    .reservation-inner { max-width:700px; margin:0 auto; }
+    .reservation-inner .contact-form { margin-top:40px; }
+    .step-bar { display:flex; gap:0; margin-bottom:40px; }
+    .step { flex:1; text-align:center; padding:14px 8px; background:var(--white); border:1px solid rgba(184,151,90,.2); font-family:'Cormorant Garamond',serif; font-size:.75rem; letter-spacing:.15em; text-transform:uppercase; color:var(--text-light); }
+    .step.active { background:var(--espresso); color:var(--gold-light); border-color:var(--espresso); }
+    .step-num { display:block; font-size:1.2rem; margin-bottom:2px; }
+
+    /* FOOTER */
+    footer { background:var(--espresso); color:rgba(255,253,249,.6); padding:56px 5% 32px; }
+    .footer-inner { display:grid; grid-template-columns:1.4fr 1fr 1fr; gap:40px; margin-bottom:48px; }
+    .footer-brand h3 { font-family:'Cormorant Garamond',serif; font-size:1.6rem; font-weight:300; color:var(--white); margin-bottom:12px; }
+    .footer-brand h3 span { color:var(--gold); }
+    .footer-brand p { font-size:.9rem; line-height:1.8; max-width:280px; }
+    .footer-col h4 { font-family:'Cormorant Garamond',serif; font-size:.72rem; letter-spacing:.3em; text-transform:uppercase; color:var(--gold); margin-bottom:20px; }
+    .footer-col ul { list-style:none; }
+    .footer-col ul li { font-size:.9rem; margin-bottom:10px; cursor:pointer; transition:color .2s; }
+    .footer-col ul li:hover { color:var(--white); }
+    .footer-bottom { border-top:1px solid rgba(255,253,249,.08); padding-top:24px; text-align:center; font-size:.78rem; letter-spacing:.1em; }
+    .footer-bottom em { color:var(--gold-light); font-style:normal; }
+
+    /* RWD */
+    @media (max-width:900px) {
+      .nav-links { display:none; flex-direction:column; position:absolute; top:var(--nav-h); left:0; right:0; background:rgba(253,248,240,.97); padding:20px 5%; gap:0; border-bottom:1px solid rgba(184,151,90,.15); }
+      .nav-links.open { display:flex; }
+      .nav-links li a { display:block; padding:14px 0; font-size:1.1rem; border-bottom:1px solid rgba(184,151,90,.1); }
+      .hamburger { display:flex; }
+      .about-strip { grid-template-columns:1fr; }
+      .about-img { height:280px; }
+      .contact-layout { grid-template-columns:1fr; }
+      .form-row { grid-template-columns:1fr; }
+      .hours-section { grid-template-columns:1fr; }
+      .footer-inner { grid-template-columns:1fr 1fr; }
+      .footer-brand { grid-column:1/-1; }
+    }
+    @media (max-width:600px) {
+      .features-strip { gap:20px; }
+      .footer-inner { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+
+  <nav id="navbar" :class="{ scrolled: scrolled }">
+    <div class="nav-brand">La <span>Maison</span> Dorée</div>
+    <ul class="nav-links" :class="{ open: menuOpen }">
+      <li><a href="#" :class="{active:current==='home'}"        @click.prevent="go('home')">首頁</a></li>
+      <li><a href="#" :class="{active:current==='dessert'}"     @click.prevent="go('dessert')">甜點介紹</a></li>
+      <li><a href="#" :class="{active:current==='facilities'}"  @click.prevent="go('facilities')">店內設施</a></li>
+      <li><a href="#" :class="{active:current==='contact'}"     @click.prevent="go('contact')">聯絡我們</a></li>
+      <li><a href="#" :class="{active:current==='reservation'}" @click.prevent="go('reservation')">線上預訂</a></li>
+    </ul>
+    <button class="hamburger" :class="{open:menuOpen}" @click="menuOpen=!menuOpen" aria-label="menu">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <div id="app-view">
+    <transition name="page" mode="out-in">
+
+      <!-- HOME -->
+      <div v-if="current==='home'" key="home">
+        <section class="hero">
+          <div class="hero-img"></div>
+          <div class="hero-overlay"></div>
+          <div class="hero-content">
+            <p class="hero-eyebrow">Since 1998 · Tainan, Taiwan</p>
+            <h1>精緻甜點，<em>純粹美好</em></h1>
+            <p>每一口都是法式工藝與台灣風土的完美交融，讓幸福在味蕾上悠然綻放。</p>
+            <a href="#" class="btn-primary" @click.prevent="go('reservation')"><span>立即預訂座位</span></a>
+          </div>
+          <div class="scroll-cue">向下探索</div>
+        </section>
+        <div class="features-strip">
+          <div class="feature-item"><span class="icon">🎂</span><p>手工訂製蛋糕</p></div>
+          <div class="feature-item"><span class="icon">🇫🇷</span><p>法式傳統工藝</p></div>
+          <div class="feature-item"><span class="icon">🌿</span><p>天然嚴選食材</p></div>
+          <div class="feature-item"><span class="icon">📦</span><p>精緻禮盒包裝</p></div>
+        </div>
+        <section class="about-strip">
+          <div class="about-img"></div>
+          <div class="about-text">
+            <p class="eyebrow">Our Story</p>
+            <h2>一間甜點店，<br>一段幸福的故事</h2>
+            <div class="gold-line"></div>
+            <p>La Maison Dorée 創立於 1998 年，由留法糕點師 Madeleine Chen 返台創業。她將在巴黎習得的古典技藝，融合台南在地食材，創造出獨一無二的法台混融風味。</p>
+            <p>我們相信，每一塊甜點都承載著情感——無論是生日的歡笑、婚禮的感動，還是午後獨自享用的小確幸。</p>
+            <a href="#" class="btn-primary" style="color:var(--espresso);border-color:var(--espresso)" @click.prevent="go('dessert')"><span>探索我們的甜點</span></a>
+          </div>
+        </section>
+      </div>
+
+      <!-- DESSERT -->
+      <div v-else-if="current==='dessert'" key="dessert">
+        <section class="dessert-page">
+          <div class="section-title">
+            <p class="eyebrow">Notre Carte</p>
+            <h2>精選<em>甜點</em>系列</h2>
+            <p>每款甜點皆由主廚每日親手製作，使用當季最新鮮的食材，呈現最純粹的美味。</p>
+          </div>
+          <div class="ornament" style="margin-bottom:48px">招牌系列</div>
+          <div class="dessert-grid">
+            <div class="dessert-card" v-for="d in desserts" :key="d.name">
+              <div class="dessert-badge">{{ d.badge }}</div>
+              <div class="dessert-card-img-wrap">
+                <img class="dessert-card-img" :src="d.img" :alt="d.name" loading="lazy" />
+              </div>
+              <div class="dessert-body">
+                <h3>{{ d.name }}</h3>
+                <p class="subtitle">{{ d.subtitle }}</p>
+                <p>{{ d.desc }}</p>
+                <div class="dessert-footer">
+                  <div class="price">NT$ {{ d.price }} <small>/ 份</small></div>
+                  <button class="btn-order" @click="go('reservation')">立即預訂</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="seasonal-banner">
+            <h3>季節限定・春日草莓系列</h3>
+            <p>每年三月至五月限定供應，錯過再等一年。</p>
+            <a href="#" class="btn-primary" @click.prevent="go('reservation')"><span>搶先預訂</span></a>
+          </div>
+        </section>
+      </div>
+
+      <!-- FACILITIES -->
+      <div v-else-if="current==='facilities'" key="facilities">
+        <section class="facilities-page">
+          <div class="section-title">
+            <p class="eyebrow">Nos Espaces</p>
+            <h2>店內<em>設施</em>介紹</h2>
+            <p>不只是甜點，更是一段精心設計的生活體驗。</p>
+          </div>
+          <div class="facilities-grid">
+            <div class="facility-card" v-for="f in facilities" :key="f.title">
+              <img :src="f.img" :alt="f.title" loading="lazy" />
+              <div class="facility-overlay">
+                <div class="facility-icon">{{ f.icon }}</div>
+                <h3>{{ f.title }}</h3>
+                <p>{{ f.desc }}</p>
+                <span class="facility-tag">{{ f.tag }}</span>
+              </div>
+            </div>
+          </div>
+          <div class="ornament" style="margin:56px 0 40px">營業資訊</div>
+          <div class="hours-section">
+            <div class="hours-card">
+              <h3>🕐 營業時間</h3>
+              <div class="hours-row"><strong>週一 ─ 週五</strong><span>10:00 – 21:00</span></div>
+              <div class="hours-row"><strong>週六 ─ 週日</strong><span>09:00 – 22:00</span></div>
+              <div class="hours-row"><strong>國定假日</strong><span>10:00 – 18:00</span></div>
+              <div class="hours-row"><strong>週二公休</strong><span>—</span></div>
+            </div>
+            <div class="hours-card">
+              <h3>📍 店址資訊</h3>
+              <div class="map-placeholder"><span>台南市中西區</span></div>
+              <div class="hours-row" style="margin-top:12px"><strong>停車</strong><span>附近平面停車場 5 分鐘步行</span></div>
+              <div class="hours-row"><strong>台鐵</strong><span>台南車站步行 8 分鐘</span></div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- CONTACT -->
+      <div v-else-if="current==='contact'" key="contact">
+        <section class="contact-page">
+          <div class="section-title">
+            <p class="eyebrow">Contactez-nous</p>
+            <h2>聯絡<em>我們</em></h2>
+            <p>有任何疑問或特別需求，歡迎隨時與我們聯繫，我們將盡快回覆您。</p>
+          </div>
+          <div class="contact-layout">
+            <div class="contact-info">
+              <h3>店家資訊</h3>
+              <div class="contact-item">
+                <div class="ci-icon">📍</div>
+                <div class="ci-text"><strong>地址</strong><p>台南市中西區府前路一段 168 號（近赤崁樓，2 樓）</p></div>
+              </div>
+              <div class="contact-item">
+                <div class="ci-icon">📞</div>
+                <div class="ci-text"><strong>電話</strong><p>(06) 123-4567</p></div>
+              </div>
+              <div class="contact-item">
+                <div class="ci-icon">✉️</div>
+                <div class="ci-text"><strong>電子郵件</strong><p>hello@lamaisondoree.tw</p></div>
+              </div>
+              <div class="contact-item">
+                <div class="ci-icon">📱</div>
+                <div class="ci-text"><strong>社群媒體</strong><p>Instagram: @lamaisondoree.tw<br>Facebook: La Maison Dorée 金色甜點屋</p></div>
+              </div>
+              <img class="contact-img" src="https://images.unsplash.com/photo-1556742393-d75f468bfcb0?w=600&q=70" alt="店內環境" loading="lazy" />
+            </div>
+            <div class="contact-form">
+              <h3>傳送訊息</h3>
+              <p class="sub">我們將於 1-2 個工作天內回覆您的來信</p>
+              <div class="form-row">
+                <div class="form-group"><label>姓名</label><input type="text" v-model="contactForm.name" placeholder="您的大名" /></div>
+                <div class="form-group"><label>電話</label><input type="tel" v-model="contactForm.phone" placeholder="0912-345-678" /></div>
+              </div>
+              <div class="form-group"><label>電子郵件</label><input type="email" v-model="contactForm.email" placeholder="your@email.com" /></div>
+              <div class="form-group">
+                <label>詢問主題</label>
+                <select v-model="contactForm.subject">
+                  <option value="">請選擇主題</option>
+                  <option>訂製蛋糕諮詢</option><option>訂位與包場</option>
+                  <option>DIY 課程報名</option><option>禮盒訂購</option><option>其他問題</option>
+                </select>
+              </div>
+              <div class="form-group"><label>訊息內容</label><textarea v-model="contactForm.message" placeholder="請描述您的需求或問題……"></textarea></div>
+              <button class="form-submit" @click="submitContact">送出訊息</button>
+              <div class="success-msg" :class="{show:contactSent}">✦ 感謝您的來信！我們已收到您的訊息，將盡快回覆。</div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- RESERVATION -->
+      <div v-else-if="current==='reservation'" key="reservation">
+        <section class="reservation-page">
+          <div class="section-title">
+            <p class="eyebrow">Réservation</p>
+            <h2>線上<em>預訂</em></h2>
+            <p>為您保留最美好的座位與時光，請填寫以下資訊。</p>
+          </div>
+          <div class="reservation-inner">
+            <div class="step-bar">
+              <div class="step active"><span class="step-num">①</span>填寫資料</div>
+              <div class="step"><span class="step-num">②</span>確認詳情</div>
+              <div class="step"><span class="step-num">③</span>完成預訂</div>
+            </div>
+            <div class="contact-form">
+              <h3>預訂座位</h3>
+              <p class="sub">建議提前 3 天預訂，週末座位有限</p>
+              <div class="form-row">
+                <div class="form-group"><label>姓名</label><input type="text" v-model="resForm.name" placeholder="訂位人姓名" /></div>
+                <div class="form-group">
+                  <label>人數</label>
+                  <select v-model="resForm.guests">
+                    <option>1 人</option><option>2 人</option><option>3 – 4 人</option>
+                    <option>5 – 8 人</option><option>9 人以上（包場）</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group"><label>訂位日期</label><input type="date" v-model="resForm.date" /></div>
+                <div class="form-group">
+                  <label>訂位時段</label>
+                  <select v-model="resForm.time">
+                    <option>10:00</option><option>12:00</option><option>14:00</option>
+                    <option>16:00</option><option>18:00</option><option>20:00</option>
+                  </select>
+                </div>
+              </div>
+              <div class="form-group"><label>聯絡電話</label><input type="tel" v-model="resForm.phone" placeholder="0912-345-678" /></div>
+              <div class="form-group"><label>特殊需求（選填）</label><textarea v-model="resForm.note" placeholder="過敏食材、特殊紀念日佈置、嬰兒椅……"></textarea></div>
+              <button class="form-submit" @click="submitRes">確認預訂</button>
+              <div class="success-msg" :class="{show:resSent}">✦ 您的預訂已送出！我們將於 24 小時內以電話確認。期待與您相見 🎂</div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+    </transition>
+  </div>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <h3>La <span>Maison</span> Dorée</h3>
+        <p>將法式糕點工藝帶入台南巷弄，每一口都是精心雕琢的幸福時刻。</p>
+      </div>
+      <div class="footer-col">
+        <h4>快速導覽</h4>
+        <ul>
+          <li @click="go('home')">首頁</li><li @click="go('dessert')">甜點介紹</li>
+          <li @click="go('facilities')">店內設施</li><li @click="go('contact')">聯絡我們</li>
+          <li @click="go('reservation')">線上預訂</li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>聯絡資訊</h4>
+        <ul>
+          <li>台南市中西區府前路一段 168 號</li>
+          <li>(06) 123-4567</li>
+          <li>hello@lamaisondoree.tw</li>
+          <li>週三 – 週一 10:00–21:00</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">© 2025 <em>La Maison Dorée</em>. All rights reserved. Crafted with ♥ in Tainan.</div>
+  </footer>
+
+</div>
+
+<script>
+const { createApp, ref, reactive, onMounted, onUnmounted } = Vue;
+createApp({
+  setup() {
+    const current  = ref('home');
+    const menuOpen = ref(false);
+    const scrolled = ref(false);
+    const contactSent = ref(false);
+    const resSent     = ref(false);
+    const contactForm = reactive({ name:'', phone:'', email:'', subject:'', message:'' });
+    const resForm     = reactive({ name:'', guests:'2 人', date:'', time:'14:00', phone:'', note:'' });
+
+    function go(page) { current.value = page; menuOpen.value = false; window.scrollTo({top:0,behavior:'smooth'}); }
+    function submitContact() { contactSent.value = true; setTimeout(()=>{ contactSent.value=false; },5000); }
+    function submitRes()     { resSent.value = true;     setTimeout(()=>{ resSent.value=false; },5000); }
+    function onScroll() { scrolled.value = window.scrollY > 20; }
+    onMounted(()   => window.addEventListener('scroll', onScroll));
+    onUnmounted(() => window.removeEventListener('scroll', onScroll));
+
+    const desserts = [
+      { name:'經典法式千層', subtitle:'Mille-Feuille Classique', badge:'招牌', img:'https://images.unsplash.com/photo-1509440159596-0249088772ff?w=600&q=75', price:'280', desc:'酥脆千層酥皮與絲滑香草卡士達輪流疊砌，撒上細糖粉，咬下瞬間奏起法式古典樂章。' },
+      { name:'豪華草莓聖代', subtitle:'Sundae Fraise Royale', badge:'季節限定', img:'https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=600&q=75', price:'320', desc:'大湖草莓、香草冰淇淋、鮮奶油與自製焦糖醬的夢幻組合，每一口都是春天的滋味。' },
+      { name:'法式馬卡龍禮盒', subtitle:'Macarons Assortis', badge:'送禮首選', img:'https://images.unsplash.com/photo-1569864358642-9d1684040f43?w=600&q=75', price:'480', desc:'玫瑰荔枝、抹茶柚子、覆盆子、伯爵茶……八款口味，以精緻禮盒呈現，最優雅的心意。' },
+      { name:'訂製生日蛋糕', subtitle:'Gâteau sur Commande', badge:'客製化', img:'https://images.unsplash.com/photo-1606890737304-57a1ca8a5b62?w=600&q=75', price:'1,800', desc:'從口味、造型到文字，全程量身訂製。請提前 5 天預訂，讓主廚為您打造最獨特的甜蜜。' },
+      { name:'焦糖布丁', subtitle:'Crème Brûlée', badge:'人氣首選', img:'https://images.unsplash.com/photo-1470124182917-cc6e71b22ecc?w=600&q=75', price:'180', desc:'以噴槍燒製焦糖脆殼，敲開瞬間的清脆聲音，是法式甜點中最令人著迷的儀式感。' },
+      { name:'歐培拉蛋糕', subtitle:'Opéra', badge:'主廚推薦', img:'https://images.unsplash.com/photo-1571115177098-24ec42ed204d?w=600&q=75', price:'260', desc:'咖啡奶油與巧克力甘納許的七層交響，是法式糕點中的不朽名作，每一層都精準到毫米。' }
+    ];
+
+    const facilities = [
+      { title:'歐式網美拍照牆', icon:'📸', tag:'Photo Wall', desc:'以薔薇花牆與鍍金裝飾打造的拍照聖地，是 IG 打卡熱門景點，每季更換主題佈置。', img:'https://images.unsplash.com/photo-1519225421980-715cb0215aed?w=600&q=70' },
+      { title:'精緻內用區', icon:'☕', tag:'Salon de Thé', desc:'法式沙龍風格座位，採用天鵝絨椅與大理石桌面，搭配柔和燈光，讓每次下午茶都成為享受。', img:'https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=600&q=70' },
+      { title:'DIY 手工烘焙區', icon:'👩‍🍳', tag:'Atelier', desc:'每週末開放的甜點工作坊，由主廚親自帶領，從馬卡龍到可頌，帶回屬於自己的手作溫度。', img:'https://images.unsplash.com/photo-1556910110-a4b0a9cc1e8f?w=600&q=70' },
+      { title:'兒童甜點樂園', icon:'🎠', tag:'Coin Enfants', desc:'特別規劃的親子友善空間，設有兒童高腳椅與低過敏選項甜點，讓小朋友也能盡情享樂。', img:'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&q=70' },
+      { title:'私人包廂', icon:'🥂', tag:'Salon Privé', desc:'適合求婚、生日派對或商務接待的獨立包廂，可提前預訂，並安排客製化佈置與甜點桌。', img:'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=600&q=70' },
+      { title:'精品外帶窗口', icon:'🎁', tag:'Boutique', desc:'無需等候內用，直接於窗口選購當日現做甜點與精裝禮盒，快速取件，優雅帶走幸福。', img:'https://images.unsplash.com/photo-1464349153735-7db50ed83c84?w=600&q=70' }
+    ];
+
+    return { current, menuOpen, scrolled, go, desserts, facilities, contactForm, contactSent, submitContact, resForm, resSent, submitRes };
+  }
+}).mount('#app');
+</script>
+</body>
+</html>
